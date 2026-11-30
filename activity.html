@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Turning Forces</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <a href="index.html">&larr; All activities</a>
+      <h1 id="title">Activity</h1>
+      <p class="sub" id="num"></p>
+    </div>
+    <div class="pill">Points: <b id="total">0</b></div>
+  </header>
+  <div id="already" class="card note hidden"></div>
+  <div id="root" class="stack"></div>
+  <div id="end"></div>
+</div>
+<script src="js/state.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/beam.js"></script>
+<script>
+(function () {
+  var id = new URLSearchParams(location.search).get('id');
+  var idx = -1;
+  TF.ACTIVITIES.forEach(function (a, i) { if (a.id === id) idx = i; });
+  if (idx < 0) { location.href = 'index.html'; return; }
+  var meta = TF.ACTIVITIES[idx];
+  document.title = meta.title + ' - Turning Forces';
+  document.getElementById('title').textContent = meta.title;
+  document.getElementById('num').textContent = 'Activity ' + (idx + 1) + ' of ' + TF.ACTIVITIES.length;
+  document.getElementById('total').textContent = TF.total();
+
+  var d = TF.load();
+  if (d.done[id] != null) {
+    var al = document.getElementById('already');
+    al.classList.remove('hidden');
+    al.textContent = 'You have already completed this activity (+' + d.done[id] + ' points). You can practise again, but you will not earn more points.';
+  }
+
+  var finished = false;
+  window.ACTIVITY = {
+    root: document.getElementById('root'),
+    finish: function () {
+      if (finished) return;
+      finished = true;
+      var r = TF.award(id);
+      document.getElementById('total').textContent = r.total;
+      var next = TF.ACTIVITIES[idx + 1];
+      var end = document.getElementById('end');
+      end.innerHTML = '';
+      var b = document.createElement('div');
+      b.className = 'complete-banner';
+      b.innerHTML = '<div><b>Activity complete!</b></div>' +
+        (r.already ? '<div class="sub">(Points were already awarded for this activity.)</div>'
+                   : '<div class="pts">+' + r.points + '</div><div>points</div>') +
+        '<div class="row" style="justify-content:center;margin-top:14px">' +
+        '<a class="btn secondary" href="index.html">All activities</a>' +
+        (next ? '<a class="btn" href="activity.html?id=' + next.id + '">Next: ' + next.title.replace(/</g, '') + ' &rarr;</a>' : '') +
+        '</div>';
+      end.appendChild(b);
+      setTimeout(function () { b.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 150);
+    }
+  };
+  var s = document.createElement('script');
+  s.src = 'js/activities/' + id + '.js';
+  document.body.appendChild(s);
+})();
+</script>
+</body>
+</html>

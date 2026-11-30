@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Turning Forces</title>
+<meta name="description" content="Year 9 Physics: investigate and calculate moments (turning forces).">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>Turning Forces</h1>
+      <p class="sub">I can investigate and calculate the size of turning forces.</p>
+    </div>
+  </header>
+
+  <div class="card score-box">
+    <div>
+      <div class="score-label">Total points</div>
+      <div class="score-num" id="total">0</div>
+    </div>
+    <div style="flex:1;min-width:220px">
+      <label for="name" class="score-label">Your name</label><br>
+      <input type="text" id="name" class="wide" placeholder="Type your name" autocomplete="off">
+      <div class="progress" aria-hidden="true"><div id="bar" style="width:0%"></div></div>
+      <div class="sub" id="count" style="margin-top:4px;font-size:.9rem"></div>
+    </div>
+  </div>
+
+  <div class="card note" id="intro">
+    Work through the activities in order. Each one you finish earns you points.
+    Your progress is saved on this device, so use the same browser each time.
+  </div>
+
+  <div class="grid" id="grid"></div>
+
+  <footer>
+    Based on the Oak National Academy &ldquo;Turning forces&rdquo; lesson (Open Government Licence v3.0).
+    <br><br>
+    <button type="button" class="ghost small" id="reset">Reset all progress</button>
+  </footer>
+</div>
+<script src="js/state.js"></script>
+<script>
+(function () {
+  var d = TF.load();
+  document.getElementById('total').textContent = TF.total(d);
+  var n = TF.countDone(d), all = TF.ACTIVITIES.length;
+  document.getElementById('bar').style.width = (100 * n / all) + '%';
+  document.getElementById('count').textContent = n + ' of ' + all + ' activities complete';
+  if (n === all) {
+    var intro = document.getElementById('intro');
+    intro.textContent = 'Amazing - you have finished every activity! Show your teacher this page.';
+    intro.className = 'card complete-banner';
+  }
+  var name = document.getElementById('name');
+  name.value = d.name || '';
+  name.addEventListener('input', function () { TF.setName(name.value); });
+
+  var grid = document.getElementById('grid');
+  TF.ACTIVITIES.forEach(function (a, i) {
+    var done = d.done[a.id] != null;
+    var el = document.createElement('a');
+    el.className = 'act' + (done ? ' done' : '');
+    el.href = 'activity.html?id=' + a.id;
+    el.innerHTML = '<div class="num">Activity ' + (i + 1) + '</div>' +
+      (done ? '<span class="tick">&#10003; +' + d.done[a.id] + '</span>' : '') +
+      '<h3></h3><p></p>';
+    el.querySelector('h3').textContent = a.title;
+    el.querySelector('p').textContent = a.blurb;
+    grid.appendChild(el);
+  });
+
+  document.getElementById('reset').addEventListener('click', function () {
+    if (confirm('This deletes ALL your progress and points on this device. Are you sure?')) {
+      TF.reset();
+      location.reload();
+    }
+  });
+})();
+</script>
+</body>
+</html>

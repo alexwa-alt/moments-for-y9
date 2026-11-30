@@ -24,9 +24,7 @@
   function rnd(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
 
   function blank() {
-    var s;
-    do { s = rnd(6, 19); } while (s % 5 === 0);
-    return { name: '', start: s, done: {} };
+    return { name: '', start: 0, done: {} };
   }
 
   function load() {
